@@ -90,3 +90,35 @@ class HealthResponse(BaseModel):
     ollama_connected: bool
     database_connected: bool
     active_model: str
+
+class PersonaMode(BaseModel):
+    id: str
+    name: str
+    description: str
+    system_prompt: str
+    temperature: float
+    icon: str
+
+
+class PromptTemplate(BaseModel):
+    id: str
+    title: str
+    description: str
+    prompt: str
+    category: str
+
+
+class PersonasResponse(BaseModel):
+    personas: List[PersonaMode]
+
+
+class TemplatesResponse(BaseModel):
+    templates: List[PromptTemplate]
+
+
+class ReasoningRequest(BaseModel):
+    content: str
+    model: Optional[str] = None
+    temperature: Optional[float] = Field(None, ge=0.0, le=2.0)
+    max_tokens: Optional[int] = Field(None, ge=1, le=32000)
+    stream: bool = True

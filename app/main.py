@@ -10,6 +10,8 @@ from loguru import logger
 from app.core.config import settings
 from app.db.database import init_db
 
+from app.api.routes import health, chats, models, personas
+
 Path("./logs").mkdir(exist_ok=True)
 logger.remove()
 logger.add(sys.stdout, colorize=True,
@@ -60,3 +62,9 @@ app.include_router(models.router, prefix="/api/models", tags=["Models"])
 @app.get("/")
 async def root():
     return {"app": settings.APP_NAME, "docs": "/docs", "health": "/api/health"}
+
+
+app.include_router(health.router, prefix="/api", tags=["Health"])
+app.include_router(chats.router, prefix="/api/chats", tags=["Chats"])
+app.include_router(models.router, prefix="/api/models", tags=["Models"])
+app.include_router(personas.router, prefix="/api", tags=["Personas"])

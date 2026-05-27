@@ -162,3 +162,38 @@ async def stream_message(
         chat.title = payload.content[:50] + ("..." if len(payload.content) > 50 else "")
 
     await db.commit()
+
+
+
+REASONING_PREFIX = """Before answering, think through this step by step:
+
+1. UNDERSTAND the question
+2. ANALYZE the key components  
+3. REASON through it carefully
+4. VERIFY your thinking
+5. Then provide your final answer
+
+Question: """
+
+
+async def send_message_with_reasoning(
+    chat_id: str,
+    payload: SendMessageRequest,
+    db: AsyncSession,
+    reasoning_mode: bool = False,
+) -> AsyncGenerator[str, None]:
+    """Stream a message, optionally with reasoning mode prefix."""
+    if reasoning_mode:
+        modified_content = REASONING_PREFIX + payload.content
+        modified_payload = SendMessageRequest(
+            content=modified_content,
+            model=payload.model,
+            temperature=min((payload.temperature or 0.7), 0.5),
+            max_tokens=payload.max_tokens or 4096,
+            stream=True,
+        )
+    else:
+        modified_payload = payload
+
+    async for token in stream_message(chat_id, modified_payload, db):
+        yield token
